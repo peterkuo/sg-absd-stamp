@@ -47,3 +47,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs sg-absd-stamp
 - 聯名購屋（不同身份按最高稅率計收或婚房減免）與 FTA 豁免國籍（美國公民及冰島、列支敦士登、挪威、瑞士公民或 PR）於「？」說明頁清楚提示，主畫面維持單一身份極簡輸入。
 - 由 **GH 發布員**單線建立 GitHub Repo、推送 `main`、啟用 Pages 並投遞 `directory-queue`（帶 `data-region="SG"` 與 `Beta` 標記）。
 - 未來轉正（移除 `Beta`）前需補充完整 18 語系（或依核准決策）與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T19:38:10.646Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/sg-absd-stamp（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/sg-absd-stamp/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs sg-absd-stamp --sync --queue` 投遞至 `webApps` 待合批收錄。

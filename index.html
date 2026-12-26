@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Singapore BSD & ABSD Stamp Duty Calculator — compute IRAS Buyer's Stamp Duty (1%–6% tiers) and Additional Buyer's Stamp Duty for Citizens, PRs, Foreigners, and Entities offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SG BSD & ABSD Stamp Duty">
+  <meta property="og:description" content="Compute Singapore IRAS BSD (1%–6% tiers) and ABSD for Citizens, PRs, Foreigners, and Entities 100% locally offline.">
+  <title>SG BSD &amp; ABSD Stamp Duty</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">SG BSD &amp; ABSD</strong>
+          <span class="region-badge" data-text="regionBadge">SG Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Total Stamp Duty (BSD + ABSD)</span>
+        <span id="statusPill" class="status-pill" data-status="zero">ABSD 0%</span>
+      </div>
+      <div class="hero-metric">
+        <output id="totalDutyValue" dir="ltr">S$44,600</output>
+        <span id="heroSub" class="sub-metric num"></span>
+      </div>
+      <div class="hero-breakdown">
+        <div class="hb-cell">
+          <span id="bsdLabel" data-text="bsdLabel">BSD (1%–6% tiers)</span>
+          <strong id="heroBsd" class="num" dir="ltr">S$44,600</strong>
+        </div>
+        <div class="hb-cell">
+          <span id="absdLabel">ABSD (0%)</span>
+          <strong id="heroAbsd" class="num" dir="ltr">S$0</strong>
+        </div>
+        <div class="hb-cell">
+          <span data-text="outlayLabel">Price + Duty</span>
+          <strong id="heroOutlay" class="num accent-text" dir="ltr">S$1,544,600</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <label for="price" class="label" data-text="priceLabel">Purchase price / Market value (SGD)</label>
+        <div class="preset-row" role="group" aria-label="Price presets">
+          <button type="button" class="pill-sm" data-preset="800000">S$800k</button>
+          <button type="button" class="pill-sm" data-preset="1500000">S$1.5M</button>
+          <button type="button" class="pill-sm" data-preset="2000000">S$2.0M</button>
+          <button type="button" class="pill-sm" data-preset="3500000">S$3.5M</button>
+        </div>
+        <div class="stepper">
+          <button id="priceDown" type="button" aria-label="-50,000">−50k</button>
+          <input id="price" type="number" inputmode="numeric" min="10000" max="50000000" step="10000" value="1500000">
+          <button id="priceUp" type="button" aria-label="+50,000">+50k</button>
+        </div>
+        <input id="priceRange" type="range" min="300000" max="6000000" step="50000" value="1500000" aria-label="Property price slider">
+        <small class="muted" data-text="priceNote"></small>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="propTypeLabel">Property type</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-prop-type="residential" data-text="propResidential">Residential</button>
+          <button type="button" class="mode-btn" data-prop-type="non-residential" data-text="propNonRes">Non-Residential (Commercial / Industrial)</button>
+        </div>
+      </div>
+
+      <div id="resOnlyWrap" class="res-only-wrap">
+        <div class="field">
+          <span class="label" data-text="profileLabel">Buyer profile</span>
+          <div class="profile-grid" role="group">
+            <button type="button" class="seg-btn" data-profile="sc">
+              <strong data-text="profileSc">Citizen (SC)</strong>
+              <small id="rateSc" dir="ltr">0%</small>
+            </button>
+            <button type="button" class="seg-btn" data-profile="pr">
+              <strong data-text="profilePr">PR (SPR)</strong>
+              <small id="ratePr" dir="ltr">5%</small>
+            </button>
+            <button type="button" class="seg-btn" data-profile="foreigner">
+              <strong data-text="profileForeigner">Foreigner</strong>
+              <small id="rateForeigner" dir="ltr">60%</small>
+            </button>
+            <button type="button" class="seg-btn" data-profile="entity">
+              <strong data-text="profileEntity">Entity / Trust</strong>
+              <small id="rateEntity" dir="ltr">65%</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <span class="label" data-text="countLabel">Residential property count</span>
+            <small id="countHint" class="muted num"></small>
+          </div>
+          <div class="count-row" role="group">
+            <button type="button" class="mode-btn" data-count="1" data-text="count1">1st</button>
+            <button type="button" class="mode-btn" data-count="2" data-text="count2">2nd</button>
+            <button type="button" class="mode-btn" data-count="3" data-text="count3">3rd+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="breakdownTitle">BSD Marginal Tiers &amp; Profile Comparison</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-bsd"></i><span data-text="legendBsd">BSD</span></span>
+          <span class="leg-item"><i class="swatch swatch-absd"></i><span data-text="legendAbsd">ABSD</span></span>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <svg id="dutyBarSvg" viewBox="0 0 640 24" role="img" aria-label="BSD vs ABSD composition bar"></svg>
+      </div>
+
+      <div class="tier-table" role="region" aria-label="BSD tier breakdown">
+        <div class="tier-head">
+          <span data-text="tierColBracket">Tier bracket</span>
+          <span class="num-col" data-text="tierColRate">Rate</span>
+          <span class="num-col" data-text="tierColTaxable">Slice</span>
+          <span class="num-col" data-text="tierColDuty">BSD</span>
+        </div>
+        <div id="tierBody" class="tier-body"></div>
+      </div>
+
+      <div id="compareSection" class="compare-section">
+        <span class="label" data-text="compareTitle">Same price across buyer profiles</span>
+        <div id="compareGrid" class="compare-grid"></div>
+      </div>
+      <p id="compareNonResNote" class="muted" data-text="compareNonResNote" hidden></p>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span data-text="shareBtn">Share result</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; IRAS Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Key IRAS Notes</h3>
+      <p class="pre-line" data-text="rulesNote"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="sg-absd-stamp.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sg-absd-stamp&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>

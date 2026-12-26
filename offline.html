@@ -1,0 +1,1670 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Singapore BSD & ABSD Stamp Duty Calculator — compute IRAS Buyer's Stamp Duty (1%–6% tiers) and Additional Buyer's Stamp Duty for Citizens, PRs, Foreigners, and Entities offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SG BSD & ABSD Stamp Duty">
+  <meta property="og:description" content="Compute Singapore IRAS BSD (1%–6% tiers) and ABSD for Citizens, PRs, Foreigners, and Entities 100% locally offline.">
+  <title>SG BSD &amp; ABSD Stamp Duty</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="mod"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="high"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#totalDutyValue {
+  font-size: clamp(2rem, 6.8vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.hero-breakdown {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.hb-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.hb-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.hb-cell strong {
+  font-size: 0.98rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+.accent-text { color: var(--accent) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 54px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.count-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.res-only-wrap {
+  display: grid;
+  gap: 12px;
+}
+.res-only-wrap[hidden] { display: none }
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 4px;
+  min-height: 52px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong {
+  font-size: 0.88rem;
+  line-height: 1.2;
+}
+
+.seg-btn small {
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small {
+  color: #e6eee9;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+}
+.swatch-bsd { background: var(--accent) }
+.swatch-absd { background: #b85d38 }
+
+.bar-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 4px;
+}
+
+#dutyBarSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tier-table {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg);
+  font-size: 0.84rem;
+}
+
+.tier-head, .tier-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.5fr) minmax(0, 0.95fr) minmax(0, 0.9fr);
+  gap: 6px;
+  padding: 7px 10px;
+  align-items: center;
+}
+
+.tier-head {
+  background: var(--soft);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.tier-row {
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-row.is-zero {
+  opacity: 0.5;
+}
+
+.num-col {
+  text-align: end;
+}
+
+.compare-section {
+  display: grid;
+  gap: 6px;
+}
+.compare-section[hidden] { display: none }
+
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cmp-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 9px;
+  display: grid;
+  gap: 2px;
+}
+
+.cmp-cell.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.cmp-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.cmp-cell strong {
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cmp-cell small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .hero-breakdown { grid-template-columns: 1fr }
+  .profile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .compare-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .mode-row { grid-template-columns: 1fr }
+  .tier-head, .tier-row { font-size: 0.78rem; padding: 6px 8px }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+.pre-line { white-space: pre-line; line-height: 1.55; font-size: 0.92rem }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">SG BSD &amp; ABSD</strong>
+          <span class="region-badge" data-text="regionBadge">SG Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Total Stamp Duty (BSD + ABSD)</span>
+        <span id="statusPill" class="status-pill" data-status="zero">ABSD 0%</span>
+      </div>
+      <div class="hero-metric">
+        <output id="totalDutyValue" dir="ltr">S$44,600</output>
+        <span id="heroSub" class="sub-metric num"></span>
+      </div>
+      <div class="hero-breakdown">
+        <div class="hb-cell">
+          <span id="bsdLabel" data-text="bsdLabel">BSD (1%–6% tiers)</span>
+          <strong id="heroBsd" class="num" dir="ltr">S$44,600</strong>
+        </div>
+        <div class="hb-cell">
+          <span id="absdLabel">ABSD (0%)</span>
+          <strong id="heroAbsd" class="num" dir="ltr">S$0</strong>
+        </div>
+        <div class="hb-cell">
+          <span data-text="outlayLabel">Price + Duty</span>
+          <strong id="heroOutlay" class="num accent-text" dir="ltr">S$1,544,600</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <label for="price" class="label" data-text="priceLabel">Purchase price / Market value (SGD)</label>
+        <div class="preset-row" role="group" aria-label="Price presets">
+          <button type="button" class="pill-sm" data-preset="800000">S$800k</button>
+          <button type="button" class="pill-sm" data-preset="1500000">S$1.5M</button>
+          <button type="button" class="pill-sm" data-preset="2000000">S$2.0M</button>
+          <button type="button" class="pill-sm" data-preset="3500000">S$3.5M</button>
+        </div>
+        <div class="stepper">
+          <button id="priceDown" type="button" aria-label="-50,000">−50k</button>
+          <input id="price" type="number" inputmode="numeric" min="10000" max="50000000" step="10000" value="1500000">
+          <button id="priceUp" type="button" aria-label="+50,000">+50k</button>
+        </div>
+        <input id="priceRange" type="range" min="300000" max="6000000" step="50000" value="1500000" aria-label="Property price slider">
+        <small class="muted" data-text="priceNote"></small>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="propTypeLabel">Property type</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-prop-type="residential" data-text="propResidential">Residential</button>
+          <button type="button" class="mode-btn" data-prop-type="non-residential" data-text="propNonRes">Non-Residential (Commercial / Industrial)</button>
+        </div>
+      </div>
+
+      <div id="resOnlyWrap" class="res-only-wrap">
+        <div class="field">
+          <span class="label" data-text="profileLabel">Buyer profile</span>
+          <div class="profile-grid" role="group">
+            <button type="button" class="seg-btn" data-profile="sc">
+              <strong data-text="profileSc">Citizen (SC)</strong>
+              <small id="rateSc" dir="ltr">0%</small>
+            </button>
+            <button type="button" class="seg-btn" data-profile="pr">
+              <strong data-text="profilePr">PR (SPR)</strong>
+              <small id="ratePr" dir="ltr">5%</small>
+            </button>
+            <button type="button" class="seg-btn" data-profile="foreigner">
+              <strong data-text="profileForeigner">Foreigner</strong>
+              <small id="rateForeigner" dir="ltr">60%</small>
+            </button>
+            <button type="button" class="seg-btn" data-profile="entity">
+              <strong data-text="profileEntity">Entity / Trust</strong>
+              <small id="rateEntity" dir="ltr">65%</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <span class="label" data-text="countLabel">Residential property count</span>
+            <small id="countHint" class="muted num"></small>
+          </div>
+          <div class="count-row" role="group">
+            <button type="button" class="mode-btn" data-count="1" data-text="count1">1st</button>
+            <button type="button" class="mode-btn" data-count="2" data-text="count2">2nd</button>
+            <button type="button" class="mode-btn" data-count="3" data-text="count3">3rd+</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="breakdownTitle">BSD Marginal Tiers &amp; Profile Comparison</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-bsd"></i><span data-text="legendBsd">BSD</span></span>
+          <span class="leg-item"><i class="swatch swatch-absd"></i><span data-text="legendAbsd">ABSD</span></span>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <svg id="dutyBarSvg" viewBox="0 0 640 24" role="img" aria-label="BSD vs ABSD composition bar"></svg>
+      </div>
+
+      <div class="tier-table" role="region" aria-label="BSD tier breakdown">
+        <div class="tier-head">
+          <span data-text="tierColBracket">Tier bracket</span>
+          <span class="num-col" data-text="tierColRate">Rate</span>
+          <span class="num-col" data-text="tierColTaxable">Slice</span>
+          <span class="num-col" data-text="tierColDuty">BSD</span>
+        </div>
+        <div id="tierBody" class="tier-body"></div>
+      </div>
+
+      <div id="compareSection" class="compare-section">
+        <span class="label" data-text="compareTitle">Same price across buyer profiles</span>
+        <div id="compareGrid" class="compare-grid"></div>
+      </div>
+      <p id="compareNonResNote" class="muted" data-text="compareNonResNote" hidden></p>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span data-text="shareBtn">Share result</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; IRAS Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Key IRAS Notes</h3>
+      <p class="pre-line" data-text="rulesNote"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sg-absd-stamp&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Singapore-specific app: UI supports English (en) + Simplified Chinese (zh-CN).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "SG BSD & ABSD",
+    "regionBadge": "SG Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & IRAS Rules",
+    "close": "Close",
+    "heroLabel": "Total Stamp Duty (BSD + ABSD)",
+    "statusZero": "ABSD 0%",
+    "statusMod": "ABSD {rate}%",
+    "statusHigh": "ABSD {rate}%",
+    "statusNonRes": "Non-Residential · No ABSD",
+    "heroSub": "Effective rate {pct}% · Pay IRAS within 14 days",
+    "bsdLabel": "BSD (1%–6% tiers)",
+    "bsdNonResLabel": "BSD (1%–5% tiers)",
+    "absdLabel": "ABSD ({rate}%)",
+    "outlayLabel": "Price + Duty",
+    "propTypeLabel": "Property type",
+    "propResidential": "Residential",
+    "propNonRes": "Non-Residential (Commercial / Industrial)",
+    "profileLabel": "Buyer profile",
+    "profileSc": "Citizen (SC)",
+    "profilePr": "PR (SPR)",
+    "profileForeigner": "Foreigner",
+    "profileEntity": "Entity / Trust",
+    "countLabel": "Residential property count (incl. this purchase)",
+    "count1": "1st",
+    "count2": "2nd",
+    "count3": "3rd+",
+    "countHintSc": "SC: 0% / 20% / 30%",
+    "countHintPr": "PR: 5% / 30% / 35%",
+    "countHintForeigner": "Foreigner: 60% flat",
+    "countHintEntity": "Entity / Trust: 65% flat",
+    "priceLabel": "Purchase price / Market value (SGD)",
+    "priceNote": "IRAS computes duty on the higher of price or market value.",
+    "breakdownTitle": "BSD Marginal Tiers & Profile Comparison",
+    "legendBsd": "BSD",
+    "legendAbsd": "ABSD",
+    "tierColBracket": "Tier bracket",
+    "tierColRate": "Rate",
+    "tierColTaxable": "Slice",
+    "tierColDuty": "BSD",
+    "tierFirst180": "First S$180k",
+    "tierNext180": "S$180k – S$360k",
+    "tierNext640": "S$360k – S$1.0M",
+    "tierNext500": "S$1.0M – S$1.5M",
+    "tierNext1500": "S$1.5M – S$3.0M",
+    "tierOver3000": "Above S$3.0M",
+    "tierOver1500": "Above S$1.5M",
+    "compareTitle": "Same price across buyer profiles",
+    "compareNonResNote": "Non-residential properties (commercial / industrial) are exempt from ABSD across all buyer profiles.",
+    "shareBtn": "Share result",
+    "reset": "Reset",
+    "shareTitle": "SG BSD & ABSD Stamp Duty",
+    "shareCopied": "Stamp duty breakdown copied to clipboard.",
+    "shareFailed": "Unable to share or copy. Please select text from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (IRAS 2025–2026 BSD & ABSD rates, Singapore). Not official legal, tax, or financial advice.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Designed strictly for Singapore property purchases under IRAS rules (SG). Calculations run 100% locally on your device using IRAS 2025–2026 BSD tiers (effective 15 Feb 2023) and ABSD rates (effective 27 Apr 2023), rounded down to the nearest dollar. For local estimation reference only — not official legal, tax, or financial advice.",
+    "rulesHeading": "Key IRAS Notes",
+    "rulesNote": "• Payment deadline: Within 14 days of signing in Singapore (30 days if signed overseas).\n• Mixed-profile joint buyers: The highest ABSD rate among co-buyers applies (remission may apply for 1st matrimonial home with at least one SC spouse).\n• FTA Nationals: Citizens of the US, and Citizens/PRs of Iceland, Liechtenstein, Norway, and Switzerland receive SC ABSD treatment.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "SG BSD & ABSD Stamp Duty ({type})\nPrice: {price} · {profile} ({count})\nBSD: {bsd} · ABSD ({absdRate}%): {absd}\nTotal Stamp Duty: {total} ({pct}%)"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "新加坡 BSD 与 ABSD 印花税",
+    "regionBadge": "新加坡专用",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "说明与 IRAS 税率依据",
+    "close": "关闭",
+    "heroLabel": "应缴印花税合计（BSD + ABSD）",
+    "statusZero": "ABSD 0%",
+    "statusMod": "ABSD {rate}%",
+    "statusHigh": "ABSD {rate}%",
+    "statusNonRes": "非住宅 · 免 ABSD",
+    "heroSub": "实际税率 {pct}% · 须于签约后 14 天内向 IRAS 缴清",
+    "bsdLabel": "买方印花税 BSD（1%–6% 阶梯）",
+    "bsdNonResLabel": "买方印花税 BSD（1%–5% 阶梯）",
+    "absdLabel": "额外买方印花税 ABSD（{rate}%）",
+    "outlayLabel": "房价 + 印花税合计",
+    "propTypeLabel": "房产类型",
+    "propResidential": "住宅（Residential）",
+    "propNonRes": "非住宅（商业 / 工业）",
+    "profileLabel": "买家身份",
+    "profileSc": "新加坡公民 (SC)",
+    "profilePr": "永久居民 (PR)",
+    "profileForeigner": "外国人",
+    "profileEntity": "公司 / 信托",
+    "countLabel": "名下住宅套数（含本次购买）",
+    "count1": "第 1 套",
+    "count2": "第 2 套",
+    "count3": "第 3 套及以上",
+    "countHintSc": "公民：0% / 20% / 30%",
+    "countHintPr": "PR：5% / 30% / 35%",
+    "countHintForeigner": "外国人：统一 60%",
+    "countHintEntity": "公司 / 信托：统一 65%",
+    "priceLabel": "购房成交价 / 市场估值（新币 SGD）",
+    "priceNote": "IRAS 以成交价或市场估值两者较高者计算印花税。",
+    "breakdownTitle": "BSD 累进阶梯明细与身份对比",
+    "legendBsd": "BSD",
+    "legendAbsd": "ABSD",
+    "tierColBracket": "价格区间",
+    "tierColRate": "税率",
+    "tierColTaxable": "应税金额",
+    "tierColDuty": "BSD 税额",
+    "tierFirst180": "首 S$180k",
+    "tierNext180": "S$180k – S$360k",
+    "tierNext640": "S$360k – S$1.0M",
+    "tierNext500": "S$1.0M – S$1.5M",
+    "tierNext1500": "S$1.5M – S$3.0M",
+    "tierOver3000": "超过 S$3.0M",
+    "tierOver1500": "超过 S$1.5M",
+    "compareTitle": "同房价下各身份税额对比",
+    "compareNonResNote": "非住宅房产（商业 / 工业）所有买家均免征 ABSD。",
+    "shareBtn": "分享试算结果",
+    "reset": "重置",
+    "shareTitle": "新加坡 BSD 与 ABSD 印花税试算",
+    "shareCopied": "已复制印花税试算明细。",
+    "shareFailed": "无法分享或复制，请直接在屏幕上选取文字复制。",
+    "resetDone": "已恢复默认值。",
+    "undo": "撤销",
+    "disclaimerShort": "仅供本机试算参考（依据新加坡 IRAS 2025–2026 现行 BSD/ABSD 税率），非正式法律、税务或财务意见。",
+    "regionHeading": "适用地区与免责声明",
+    "regionNotice": "本工具仅适用于新加坡（SG）IRAS 房地产印花税规则。所有计算 100% 在本机完成，依据 IRAS 2025–2026 年现行 BSD 阶梯（2023 年 2 月 15 日起生效）及 ABSD 税率（2023 年 4 月 27 日起生效），并按官方规则向下取整至新币整数元。仅供本机试算参考，非正式法律、税务或财务意见。",
+    "rulesHeading": "IRAS 重要规则提示",
+    "rulesNote": "• 缴税期限：在新加坡境内签署合同须于 14 天内缴清（境外签署为收到文件后 30 天内）。\n• 联名购房：不同身份联名购买时按最高身份的 ABSD 税率征收（含至少一位公民配偶的首套婚房可申请减免）。\n• 自贸协定（FTA）国民：美国公民及冰岛、列支敦士登、挪威、瑞士公民或 PR 享有与新加坡公民同等的 ABSD 待遇。",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
+    "feedback": "反馈问题／建议／许愿",
+    "checkUpdate": "检查更新并安装",
+    "checking": "正在检查…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "summaryTemplate": "新加坡 BSD 与 ABSD 印花税（{type}）\n房价：{price} · 身份：{profile}（{count}）\nBSD：{bsd} · ABSD（{absdRate}%）：{absd}\n印花税合计：{total}（实际税率 {pct}%）"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const parts = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  const base = parts[0];
+  if (base === 'en') return 'en';
+  if (base === 'zh') {
+    if (parts.includes('hant') || parts.includes('tw') || parts.includes('hk') || parts.includes('mo')) {
+      return;
+    }
+    return 'zh-CN';
+  }
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// IRAS Singapore Buyer's Stamp Duty (BSD) & Additional Buyer's Stamp Duty (ABSD)
+// Effective 15 Feb 2023 (BSD) & 27 Apr 2023 (ABSD), verified current for 2025-2026.
+
+const MIN_PRICE = 10000;
+const MAX_PRICE = 50000000;
+const DEFAULT_PRICE = 1500000;
+
+const RESIDENTIAL_BSD_TIERS = Object.freeze([
+  Object.freeze({ id: 't1', from: 0, to: 180000, rate: 0.01 }),
+  Object.freeze({ id: 't2', from: 180000, to: 360000, rate: 0.02 }),
+  Object.freeze({ id: 't3', from: 360000, to: 1000000, rate: 0.03 }),
+  Object.freeze({ id: 't4', from: 1000000, to: 1500000, rate: 0.04 }),
+  Object.freeze({ id: 't5', from: 1500000, to: 3000000, rate: 0.05 }),
+  Object.freeze({ id: 't6', from: 3000000, to: Infinity, rate: 0.06 })
+]);
+
+const NON_RESIDENTIAL_BSD_TIERS = Object.freeze([
+  Object.freeze({ id: 't1', from: 0, to: 180000, rate: 0.01 }),
+  Object.freeze({ id: 't2', from: 180000, to: 360000, rate: 0.02 }),
+  Object.freeze({ id: 't3', from: 360000, to: 1000000, rate: 0.03 }),
+  Object.freeze({ id: 't4', from: 1000000, to: 1500000, rate: 0.04 }),
+  Object.freeze({ id: 't5', from: 1500000, to: Infinity, rate: 0.05 })
+]);
+
+const ABSD_RATES = Object.freeze({
+  sc: Object.freeze({ 1: 0.00, 2: 0.20, 3: 0.30 }),
+  pr: Object.freeze({ 1: 0.05, 2: 0.30, 3: 0.35 }),
+  foreigner: Object.freeze({ 1: 0.60, 2: 0.60, 3: 0.60 }),
+  entity: Object.freeze({ 1: 0.65, 2: 0.65, 3: 0.65 })
+});
+
+const PROFILE_ORDER = Object.freeze(['sc', 'pr', 'foreigner', 'entity']);
+
+function clamp(n, min, max) {
+  return Math.min(max, Math.max(min, n));
+}
+
+function cleanFloat(n) {
+  return Math.round(n * 1e6) / 1e6;
+}
+
+function normalizeConfig(raw = {}) {
+  const rawPrice = Number(raw.price);
+  const price = Number.isFinite(rawPrice)
+    ? Math.round(clamp(rawPrice, MIN_PRICE, MAX_PRICE))
+    : DEFAULT_PRICE;
+
+  const propertyType = raw.propertyType === 'non-residential' ? 'non-residential' : 'residential';
+  const profile = Object.hasOwn(ABSD_RATES, raw.profile) ? raw.profile : 'sc';
+  const rawCount = Number(raw.propertyCount);
+  const propertyCount = rawCount === 2 ? 2 : rawCount === 3 ? 3 : 1;
+
+  return {
+    schemaVersion: 1,
+    price,
+    propertyType,
+    profile,
+    propertyCount
+  };
+}
+
+function computeBSD(price, propertyType = 'residential') {
+  const tiers = propertyType === 'non-residential' ? NON_RESIDENTIAL_BSD_TIERS : RESIDENTIAL_BSD_TIERS;
+  const rows = [];
+  let exactTotal = 0;
+
+  for (const tier of tiers) {
+    const taxable = Math.max(0, Math.min(price, tier.to) - tier.from);
+    const exactDuty = cleanFloat(taxable * tier.rate);
+    exactTotal = cleanFloat(exactTotal + exactDuty);
+    rows.push({
+      id: tier.id,
+      from: tier.from,
+      to: tier.to,
+      rate: tier.rate,
+      taxable,
+      exactDuty
+    });
+  }
+
+  // IRAS rounds down BSD to the nearest dollar, subject to a minimum duty of S$1 when dutiable value > 0.
+  const bsd = price > 0 ? Math.max(1, Math.floor(exactTotal)) : 0;
+  return { bsd, exactTotal, tiers: rows };
+}
+
+function getAbsdRate(profile, propertyCount, propertyType = 'residential') {
+  if (propertyType === 'non-residential') return 0;
+  const p = Object.hasOwn(ABSD_RATES, profile) ? profile : 'sc';
+  const c = propertyCount === 2 ? 2 : propertyCount === 3 ? 3 : 1;
+  return ABSD_RATES[p][c];
+}
+
+function computeABSD(price, config) {
+  const rate = getAbsdRate(config.profile, config.propertyCount, config.propertyType);
+  if (rate <= 0 || price <= 0) return { rate: 0, absd: 0 };
+  const exact = cleanFloat(price * rate);
+  return {
+    rate,
+    absd: Math.max(1, Math.floor(exact))
+  };
+}
+
+function computeStampDuty(rawConfig = {}) {
+  const config = normalizeConfig(rawConfig);
+  const bsdInfo = computeBSD(config.price, config.propertyType);
+  const absdInfo = computeABSD(config.price, config);
+  const totalDuty = bsdInfo.bsd + absdInfo.absd;
+  const effectiveRatePct = config.price > 0 ? (totalDuty / config.price) * 100 : 0;
+  const totalOutlay = config.price + totalDuty;
+
+  const comparison = PROFILE_ORDER.map(p => {
+    const compAbsd = computeABSD(config.price, { ...config, profile: p });
+    return {
+      profile: p,
+      absdRate: compAbsd.rate,
+      absd: compAbsd.absd,
+      bsd: bsdInfo.bsd,
+      totalDuty: bsdInfo.bsd + compAbsd.absd
+    };
+  });
+
+  return {
+    config,
+    bsd: bsdInfo.bsd,
+    bsdExact: bsdInfo.exactTotal,
+    bsdTiers: bsdInfo.tiers,
+    absdRate: absdInfo.rate,
+    absd: absdInfo.absd,
+    totalDuty,
+    effectiveRatePct,
+    totalOutlay,
+    comparison
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    MIN_PRICE,
+    MAX_PRICE,
+    DEFAULT_PRICE,
+    RESIDENTIAL_BSD_TIERS,
+    NON_RESIDENTIAL_BSD_TIERS,
+    ABSD_RATES,
+    PROFILE_ORDER,
+    normalizeConfig,
+    computeBSD,
+    getAbsdRate,
+    computeABSD,
+    computeStampDuty
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'sg-absd-stamp.language';
+const stateKey = 'sg-absd-stamp.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  price: 1500000,
+  propertyType: 'residential',
+  profile: 'sc',
+  propertyCount: 1
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatSgd(amount) {
+  return 'S$' + Math.round(amount).toLocaleString('en-US');
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'sg-absd-stamp', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  const more = el('moreApps');
+  if (more && t.moreAppsAria) {
+    more.setAttribute('aria-label', t.moreAppsAria);
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function svgEl(tag, attrs = {}) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  return node;
+}
+
+function renderBar(result) {
+  const svg = el('dutyBarSvg');
+  if (!svg) return;
+  const W = 640;
+  const H = 16;
+  const total = result.totalDuty;
+  const nodes = [];
+
+  if (total <= 0) {
+    nodes.push(svgEl('rect', { x: 0, y: 0, width: W, height: H, rx: 6, fill: '#e2e0d5' }));
+  } else {
+    const bsdW = Math.max(4, Math.round((result.bsd / total) * W));
+    const absdW = Math.max(0, W - bsdW);
+    nodes.push(svgEl('rect', {
+      x: 0, y: 0, width: result.absd > 0 ? Math.max(4, bsdW - 2) : W, height: H,
+      rx: 6, fill: '#2f5746'
+    }));
+    if (result.absd > 0 && absdW > 0) {
+      nodes.push(svgEl('rect', {
+        x: bsdW, y: 0, width: absdW, height: H,
+        rx: 6, fill: '#b85d38'
+      }));
+    }
+  }
+  svg.replaceChildren(...nodes);
+}
+
+function tierLabel(tier, isNonRes, t) {
+  if (tier.id === 't1') return t.tierFirst180;
+  if (tier.id === 't2') return t.tierNext180;
+  if (tier.id === 't3') return t.tierNext640;
+  if (tier.id === 't4') return t.tierNext500;
+  if (tier.id === 't5') return isNonRes ? t.tierOver1500 : t.tierNext1500;
+  return t.tierOver3000;
+}
+
+function renderTiers(result, t) {
+  const body = el('tierBody');
+  if (!body) return;
+  const isNonRes = result.config.propertyType === 'non-residential';
+  const rows = [];
+  for (const tier of result.bsdTiers) {
+    const row = document.createElement('div');
+    row.className = 'tier-row' + (tier.taxable <= 0 ? ' is-zero' : '');
+
+    const c1 = document.createElement('span');
+    c1.textContent = tierLabel(tier, isNonRes, t);
+
+    const c2 = document.createElement('span');
+    c2.className = 'num-col';
+    c2.textContent = Math.round(tier.rate * 100) + '%';
+
+    const c3 = document.createElement('span');
+    c3.className = 'num-col';
+    c3.textContent = formatSgd(tier.taxable);
+
+    const c4 = document.createElement('span');
+    c4.className = 'num-col';
+    c4.textContent = formatSgd(Math.floor(tier.exactDuty));
+
+    row.append(c1, c2, c3, c4);
+    rows.push(row);
+  }
+  body.replaceChildren(...rows);
+}
+
+function profileLabel(profile, t) {
+  if (profile === 'sc') return t.profileSc;
+  if (profile === 'pr') return t.profilePr;
+  if (profile === 'foreigner') return t.profileForeigner;
+  return t.profileEntity;
+}
+
+function countLabel(count, t) {
+  if (count === 1) return t.count1;
+  if (count === 2) return t.count2;
+  return t.count3;
+}
+
+function renderComparison(result, t) {
+  const section = el('compareSection');
+  const note = el('compareNonResNote');
+  const grid = el('compareGrid');
+  if (!section || !grid || !note) return;
+
+  const isNonRes = result.config.propertyType === 'non-residential';
+  section.hidden = isNonRes;
+  note.hidden = !isNonRes;
+  if (isNonRes) return;
+
+  const cells = [];
+  for (const item of result.comparison) {
+    const cell = document.createElement('div');
+    cell.className = 'cmp-cell' + (item.profile === result.config.profile ? ' is-active' : '');
+
+    const name = document.createElement('span');
+    name.textContent = profileLabel(item.profile, t);
+
+    const val = document.createElement('strong');
+    val.textContent = formatSgd(item.totalDuty);
+
+    const sub = document.createElement('small');
+    sub.textContent = 'ABSD ' + Math.round(item.absdRate * 100) + '%';
+
+    cell.append(name, val, sub);
+    cells.push(cell);
+  }
+  grid.replaceChildren(...cells);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const result = computeStampDuty(state);
+  state = result.config;
+
+  const isNonRes = state.propertyType === 'non-residential';
+  const absdPct = Math.round(result.absdRate * 100);
+
+  // Hero card
+  const pill = el('statusPill');
+  if (isNonRes) {
+    pill.dataset.status = 'zero';
+    pill.textContent = t.statusNonRes;
+  } else if (absdPct === 0) {
+    pill.dataset.status = 'zero';
+    pill.textContent = t.statusZero;
+  } else if (absdPct <= 20) {
+    pill.dataset.status = 'mod';
+    pill.textContent = t.statusMod.replace('{rate}', String(absdPct));
+  } else {
+    pill.dataset.status = 'high';
+    pill.textContent = t.statusHigh.replace('{rate}', String(absdPct));
+  }
+
+  el('totalDutyValue').textContent = formatSgd(result.totalDuty);
+  el('heroSub').textContent = t.heroSub.replace('{pct}', result.effectiveRatePct.toFixed(2));
+  el('bsdLabel').textContent = isNonRes ? t.bsdNonResLabel : t.bsdLabel;
+  el('heroBsd').textContent = formatSgd(result.bsd);
+  el('absdLabel').textContent = t.absdLabel.replace('{rate}', String(absdPct));
+  el('heroAbsd').textContent = formatSgd(result.absd);
+  el('heroOutlay').textContent = formatSgd(result.totalOutlay);
+
+  // Residential-only wrap
+  el('resOnlyWrap').hidden = isNonRes;
+
+  // Profile rate sub-labels reflect current propertyCount
+  el('rateSc').textContent = Math.round(getAbsdRate('sc', state.propertyCount) * 100) + '%';
+  el('ratePr').textContent = Math.round(getAbsdRate('pr', state.propertyCount) * 100) + '%';
+  el('rateForeigner').textContent = Math.round(getAbsdRate('foreigner', state.propertyCount) * 100) + '%';
+  el('rateEntity').textContent = Math.round(getAbsdRate('entity', state.propertyCount) * 100) + '%';
+
+  const hintMap = {
+    sc: t.countHintSc,
+    pr: t.countHintPr,
+    foreigner: t.countHintForeigner,
+    entity: t.countHintEntity
+  };
+  el('countHint').textContent = hintMap[state.profile];
+
+  // Segmented active states
+  for (const btn of document.querySelectorAll('[data-prop-type]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.propType === state.propertyType));
+  }
+  for (const btn of document.querySelectorAll('[data-profile]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.profile === state.profile));
+  }
+  for (const btn of document.querySelectorAll('[data-count]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.count) === state.propertyCount));
+  }
+  for (const btn of document.querySelectorAll('[data-preset]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.preset) === state.price));
+  }
+
+  // Inputs sync
+  const priceInput = el('price');
+  if (document.activeElement !== priceInput) priceInput.value = String(state.price);
+  el('priceRange').value = String(Math.min(6000000, Math.max(300000, state.price)));
+
+  renderBar(result);
+  renderTiers(result, t);
+  renderComparison(result, t);
+}
+
+// Event wiring
+function updatePrice(next) {
+  state = normalizeConfig({ ...state, price: next });
+  saveState();
+  render();
+}
+
+el('priceDown').onclick = () => updatePrice(state.price - 50000);
+el('priceUp').onclick = () => updatePrice(state.price + 50000);
+el('price').oninput = () => {
+  const v = Number(el('price').value);
+  if (Number.isFinite(v) && v >= MIN_PRICE) updatePrice(v);
+};
+el('price').onblur = () => { el('price').value = String(state.price); };
+el('priceRange').oninput = () => updatePrice(Number(el('priceRange').value));
+
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.onclick = () => updatePrice(Number(btn.dataset.preset));
+}
+
+for (const btn of document.querySelectorAll('[data-prop-type]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, propertyType: btn.dataset.propType });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-profile]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, profile: btn.dataset.profile });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-count]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, propertyCount: Number(btn.dataset.count) });
+    saveState();
+    render();
+  };
+}
+
+el('shareBtn').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const res = computeStampDuty(state);
+  const absdPct = Math.round(res.absdRate * 100);
+  const isNonRes = state.propertyType === 'non-residential';
+  const summary = t.summaryTemplate
+    .replace('{type}', isNonRes ? t.propNonRes : t.propResidential)
+    .replace('{price}', formatSgd(state.price))
+    .replace('{profile}', isNonRes ? '—' : profileLabel(state.profile, t))
+    .replace('{count}', isNonRes ? '—' : countLabel(state.propertyCount, t))
+    .replace('{bsd}', formatSgd(res.bsd))
+    .replace('{absdRate}', String(absdPct))
+    .replace('{absd}', formatSgd(res.absd))
+    .replace('{total}', formatSgd(res.totalDuty))
+    .replace('{pct}', res.effectiveRatePct.toFixed(2));
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: t.shareTitle, text: summary });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(summary);
+      showToast(t.shareCopied);
+    } else {
+      showToast(t.shareFailed);
+    }
+  } catch {
+    showToast(t.shareFailed);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>

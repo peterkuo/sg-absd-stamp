@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-region="SG" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -39,10 +41,13 @@
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
+
+    <div id="lawReviewBanner" class="law-review-banner" role="status" hidden>
+      <span data-text="lawReviewBanner">Verified IRAS rates cover 2023-04-27 to 2026-12-31 (review due 2027-01-15). Estimates stay open for reference; please confirm the latest rates with IRAS.</span>
+    </div>
 
     <section class="card hero-card" aria-live="polite">
       <div class="hero-head">
@@ -84,6 +89,7 @@
           <button id="priceUp" type="button" aria-label="+50,000">+50k</button>
         </div>
         <input id="priceRange" type="range" min="300000" max="6000000" step="50000" value="1500000" aria-label="Property price slider">
+        <small id="priceError" class="field-error" role="alert" hidden></small>
         <small class="muted" data-text="priceNote"></small>
       </div>
 
@@ -142,7 +148,7 @@
       </div>
 
       <div class="bar-wrap">
-        <svg id="dutyBarSvg" viewBox="0 0 640 24" role="img" aria-label="BSD vs ABSD composition bar"></svg>
+        <svg id="dutyBarSvg" viewBox="0 0 640 16" role="img" aria-label="BSD vs ABSD composition bar"></svg>
       </div>
 
       <div class="tier-table" role="region" aria-label="BSD tier breakdown">
@@ -177,6 +183,7 @@
       <h2 id="guide" data-text="help">Help &amp; IRAS Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
 
     <section class="help-section">
       <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>

@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "SG-STAMP-AMOUNT-001: Whole SGD amount parser up to S$50,000,000 with optional standard comma grouping (business min S$10,000 enforced by propertyPriceField)",
+      "regional": true
+    },
+    "propertyPriceField": {
+      "kind": "field",
+      "basis": "SG-STAMP-FIELD-PRICE-001: Invalid price retracts totalStampDutySgd and recovers cleanly",
+      "regional": true
+    },
+    "existingCountField": {
+      "kind": "field",
+      "basis": "SG-STAMP-FIELD-COUNT-001: Existing residential property count accepts integers 0..10 and retracts on invalid",
+      "regional": true
+    },
+    "bsdTier3M": {
+      "kind": "boundary",
+      "basis": "IRAS-BSD-3M-BRACKET: Residential BSD crosses from 5% to 6% above S$3,000,000",
+      "regional": true
+    },
+    "bsdFloor180050": {
+      "kind": "boundary",
+      "basis": "IRAS-BSD-FLOOR-ROUNDING: Stamp duty rounds down to nearest whole SGD",
+      "regional": true
+    },
+    "absdPropertyCount2": {
+      "kind": "boundary",
+      "basis": "IRAS-ABSD-SC-COUNT-CLIFF: SC ABSD jumps 0% -> 20% -> 30% at existing=0, 1, 2",
+      "regional": true
+    },
+    "profileLowestDuty": {
+      "kind": "comparison",
+      "basis": "SG-STAMP-COMPARE-PROFILES: SC pays lowest duty on residential; all four tie on non-residential",
+      "regional": true
+    }
+  }
+}

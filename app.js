@@ -311,7 +311,14 @@ function render() {
   // Inputs sync
   const priceInput = el('price');
   if (document.activeElement !== priceInput) priceInput.value = String(state.price);
-  el('priceRange').value = String(Math.min(6000000, Math.max(300000, state.price)));
+  syncAmountRange(el('priceRange'), priceInput, state.price);
+
+  // R130/R196 non-blocking law review banner (checked against LAW_META.reviewDue)
+  const banner = el('lawReviewBanner');
+  if (banner) {
+    const dueInfo = checkReviewDue(new Date());
+    banner.hidden = !dueInfo.due;
+  }
 
   renderBar(result);
   renderTiers(result, t);
@@ -325,14 +332,51 @@ function updatePrice(next) {
   render();
 }
 
-el('priceDown').onclick = () => updatePrice(state.price - 50000);
-el('priceUp').onclick = () => updatePrice(state.price + 50000);
-el('price').oninput = () => {
-  const v = Number(el('price').value);
-  if (Number.isFinite(v) && v >= MIN_PRICE) updatePrice(v);
+function setPriceError(visible) {
+  const errEl = el('priceError');
+  if (!errEl) return;
+  errEl.hidden = !visible;
+  errEl.textContent = visible ? messages[currentLang()].priceInvalidHint : '';
+}
+
+el('priceDown').onclick = () => {
+  setPriceError(false);
+  updatePrice(state.price - 50000);
 };
-el('price').onblur = () => { el('price').value = String(state.price); };
-el('priceRange').oninput = () => updatePrice(Number(el('priceRange').value));
+el('priceUp').onclick = () => {
+  setPriceError(false);
+  updatePrice(state.price + 50000);
+};
+el('price').oninput = () => {
+  const raw = el('price').value;
+  if (!String(raw).trim()) {
+    setPriceError(true);
+    return;
+  }
+  const parsed = parsePriceInput(raw);
+  if (parsed.ok) {
+    setPriceError(false);
+    updatePrice(parsed.value);
+  } else {
+    setPriceError(true);
+  }
+};
+el('price').onblur = () => {
+  const raw = el('price').value;
+  const parsed = parsePriceInput(raw);
+  if (!parsed.ok) {
+    setPriceError(false);
+    el('price').value = String(state.price);
+    showToast(messages[currentLang()].priceRestored.replace('{price}', formatSgd(state.price)), { durationMs: 2600 });
+  } else {
+    setPriceError(false);
+    el('price').value = String(state.price);
+  }
+};
+el('priceRange').oninput = () => {
+  setPriceError(false);
+  updatePrice(Number(el('priceRange').value));
+};
 
 for (const btn of document.querySelectorAll('[data-preset]')) {
   btn.onclick = () => updatePrice(Number(btn.dataset.preset));
@@ -388,8 +432,8 @@ el('shareBtn').onclick = async () => {
     }
   }
   try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      await navigator.clipboard.writeText(summary);
+    if (navigator.clipboard?.writeText || typeof document.execCommand === 'function') {
+      await copyTextWithFallback(summary);
       showToast(t.shareCopied);
     } else {
       showToast(t.shareFailed);
@@ -453,6 +497,48 @@ translate();
     try {
       if (navigator.share) { await navigator.share({ title, url: u }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+    try {
+      await copyTextWithFallback(u);
+      showToast(messages[currentLang()].shareAppCopied);
+    } catch {
+      showToast(messages[currentLang()].shareFailed);
+    }
   });
 })();
+
+// Use the existing input domain. Anchor the native step grid at the accepted
+// amount so a keyboard step and its reverse preserve any fractional offset.
+function syncAmountRange(range, input, value) {
+  const low = Number(input.min);
+  const high = Number(input.max);
+  const step = Number(range.step);
+  const valid = Number.isFinite(value) && value >= low && value <= high;
+  range.disabled = !valid;
+  if (!valid) return;
+  const below = Math.floor((value - low) / step + 1e-8);
+  const above = Math.floor((high - value) / step + 1e-8);
+  range.min = String(Number((value - below * step).toFixed(8)));
+  range.max = String(Number((value + above * step).toFixed(8)));
+  range.value = String(value);
+}
+
+async function copyTextWithFallback(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return;
+  } catch (error) {
+    const focus = document.activeElement;
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    try {
+      (document.querySelector('dialog:modal') || document.body).append(field);
+      field.select();
+      if (!document.execCommand('copy')) throw error;
+    } finally {
+      field.remove();
+      focus?.focus({ preventScroll: true });
+    }
+  }
+}

@@ -1,0 +1,554 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "sg-absd-stamp",
+  "cases": [
+    {
+      "id": "SG-SC-1ST-1M",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sg-iras-stamp-2023-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "IRAS-BSD-S1",
+        "IRAS-ABSD-S2",
+        "docs/LAW-SPEC.md#Case-1"
+      ],
+      "input": {
+        "propertyPriceSgd": "1000000",
+        "propertyType": "residential",
+        "buyerProfile": "sc",
+        "existingPropertiesCount": "0"
+      },
+      "expected": {
+        "bsdSgd": "24600",
+        "absdRateBps": "0",
+        "absdSgd": "0",
+        "totalStampDutySgd": "24600",
+        "totalOutlaySgd": "1024600"
+      },
+      "derivation": [
+        "BSD = 180,000*1% + 180,000*2% + 640,000*3% = 1,800 + 3,600 + 19,200 = S$24,600",
+        "SC 1st residential property (existing=0) ABSD rate = 0% -> S$0",
+        "Total Stamp Duty = S$24,600; Outlay = S$1,024,600"
+      ]
+    },
+    {
+      "id": "SG-SC-2ND-1M5",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sg-iras-stamp-2023-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "IRAS-BSD-S1",
+        "IRAS-ABSD-S2",
+        "docs/LAW-SPEC.md#Case-2"
+      ],
+      "input": {
+        "propertyPriceSgd": "1500000",
+        "propertyType": "residential",
+        "buyerProfile": "sc",
+        "existingPropertiesCount": "1"
+      },
+      "expected": {
+        "bsdSgd": "44600",
+        "absdRateBps": "2000",
+        "absdSgd": "300000",
+        "totalStampDutySgd": "344600",
+        "totalOutlaySgd": "1844600"
+      },
+      "derivation": [
+        "BSD = 24,600 + 500,000*4% = S$44,600",
+        "SC 2nd residential property (existing=1) ABSD rate = 20% -> 1,500,000 * 0.20 = S$300,000",
+        "Total Stamp Duty = 44,600 + 300,000 = S$344,600"
+      ]
+    },
+    {
+      "id": "SG-PR-1ST-1M",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sg-iras-stamp-2023-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "IRAS-BSD-S1",
+        "IRAS-ABSD-S2",
+        "docs/LAW-SPEC.md#Case-3"
+      ],
+      "input": {
+        "propertyPriceSgd": "1000000",
+        "propertyType": "residential",
+        "buyerProfile": "pr",
+        "existingPropertiesCount": "0"
+      },
+      "expected": {
+        "bsdSgd": "24600",
+        "absdRateBps": "500",
+        "absdSgd": "50000",
+        "totalStampDutySgd": "74600",
+        "totalOutlaySgd": "1074600"
+      },
+      "derivation": [
+        "BSD on S$1,000,000 = S$24,600",
+        "PR 1st residential property (existing=0) ABSD rate = 5% -> 1,000,000 * 0.05 = S$50,000",
+        "Total Stamp Duty = 24,600 + 50,000 = S$74,600"
+      ]
+    },
+    {
+      "id": "SG-FOREIGNER-1ST-2M",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sg-iras-stamp-2023-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "IRAS-BSD-S1",
+        "IRAS-ABSD-S2",
+        "docs/LAW-SPEC.md#Case-4"
+      ],
+      "input": {
+        "propertyPriceSgd": "2000000",
+        "propertyType": "residential",
+        "buyerProfile": "foreigner",
+        "existingPropertiesCount": "0"
+      },
+      "expected": {
+        "bsdSgd": "69600",
+        "absdRateBps": "6000",
+        "absdSgd": "1200000",
+        "totalStampDutySgd": "1269600",
+        "totalOutlaySgd": "3269600"
+      },
+      "derivation": [
+        "BSD = 44,600 + 500,000*5% = 44,600 + 25,000 = S$69,600",
+        "Foreigner residential ABSD rate = 60% -> 2,000,000 * 0.60 = S$1,200,000",
+        "Total Stamp Duty = S$1,269,600"
+      ]
+    },
+    {
+      "id": "SG-SC-1ST-3M5",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-iras-stamp-2023-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "IRAS-BSD-S1",
+        "docs/LAW-SPEC.md#Case-5"
+      ],
+      "input": {
+        "propertyPriceSgd": "3500000",
+        "propertyType": "residential",
+        "buyerProfile": "sc",
+        "existingPropertiesCount": "0"
+      },
+      "expected": {
+        "bsdSgd": "149600",
+        "absdRateBps": "0",
+        "absdSgd": "0",
+        "totalStampDutySgd": "149600",
+        "bsdMarginalRateBps": "600"
+      },
+      "derivation": [
+        "BSD = 44,600 + 1,500,000*5% + 500,000*6% = 119,600 + 30,000 = S$149,600",
+        "SC 1st residential ABSD = S$0"
+      ]
+    },
+    {
+      "id": "SG-ENTITY-3RD-2M",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-iras-stamp-2023-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "IRAS-BSD-S1",
+        "IRAS-ABSD-S2"
+      ],
+      "input": {
+        "propertyPriceSgd": "2000000",
+        "propertyType": "residential",
+        "buyerProfile": "entity",
+        "existingPropertiesCount": "2"
+      },
+      "expected": {
+        "bsdSgd": "69600",
+        "absdRateBps": "6500",
+        "absdSgd": "1300000",
+        "totalStampDutySgd": "1369600",
+        "scAbsdSgd": "600000",
+        "prAbsdSgd": "700000"
+      },
+      "derivation": [
+        "BSD on S$2,000,000 = S$69,600",
+        "Entity ABSD flat 65% = 2,000,000 * 0.65 = S$1,300,000 -> total S$1,369,600",
+        "At existing=2 (3rd+), SC=30% (S$600,000), PR=35% (S$700,000)"
+      ]
+    },
+    {
+      "id": "SG-RES-FLOOR-180049",
+      "kind": "rounding-edge",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-iras-stamp-2023-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "IRAS-BSD-S1",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "propertyPriceSgd": "180049",
+        "propertyType": "residential",
+        "buyerProfile": "sc",
+        "existingPropertiesCount": "0"
+      },
+      "expected": {
+        "bsdSgd": "1800",
+        "absdSgd": "0",
+        "totalStampDutySgd": "1800"
+      },
+      "derivation": [
+        "BSD = 180,000*1% + 49*2% = 1,800 + 0.98 = 1,800.98 -> floor to nearest SGD = S$1,800"
+      ]
+    },
+    {
+      "id": "SG-RES-FLOOR-180050",
+      "kind": "rounding-edge",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-iras-stamp-2023-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "IRAS-BSD-S1",
+        "tools/verify.mjs"
+      ],
+      "input": {
+        "propertyPriceSgd": "180050",
+        "propertyType": "residential",
+        "buyerProfile": "sc",
+        "existingPropertiesCount": "0"
+      },
+      "expected": {
+        "bsdSgd": "1801",
+        "absdSgd": "0",
+        "totalStampDutySgd": "1801"
+      },
+      "derivation": [
+        "BSD = 180,000*1% + 50*2% = 1,800 + 1.00 = S$1,801"
+      ]
+    },
+    {
+      "id": "SG-NONRES-4M-EXEMPT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-iras-stamp-2023-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "IRAS-BSD-S1",
+        "IRAS-ABSD-S2"
+      ],
+      "input": {
+        "propertyPriceSgd": "4000000",
+        "propertyType": "non-residential",
+        "buyerProfile": "entity",
+        "existingPropertiesCount": "2"
+      },
+      "expected": {
+        "bsdSgd": "169600",
+        "absdRateBps": "0",
+        "absdSgd": "0",
+        "totalStampDutySgd": "169600",
+        "bsdMarginalRateBps": "500"
+      },
+      "derivation": [
+        "Non-residential BSD caps at 5% above S$1.5M: 44,600 + 2,500,000*5% = S$169,600",
+        "Non-residential commercial/industrial exempt from ABSD across all buyer profiles -> S$0"
+      ]
+    },
+    {
+      "id": "SG-PR-2ND-8500000",
+      "kind": "historical-regression",
+      "origin": "historical-regression",
+      "ruleVersion": "sg-iras-stamp-2023-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "IRAS-BSD-S1",
+        "IRAS-ABSD-S2",
+        "docs/review.local/CODEX-REVIEW.md#SG-ABSD-STAMP-P1-001"
+      ],
+      "input": {
+        "propertyPriceSgd": "8500000",
+        "propertyType": "residential",
+        "buyerProfile": "sc",
+        "existingPropertiesCount": "0"
+      },
+      "expected": {
+        "bsdSgd": "449600",
+        "absdSgd": "0",
+        "totalStampDutySgd": "449600",
+        "totalOutlaySgd": "8949600"
+      },
+      "derivation": [
+        "BSD = 119,600 + (8,500,000 - 3,000,000)*6% = 119,600 + 330,000 = S$449,600",
+        "Matches CODEX-REVIEW SG-ABSD-STAMP-P1-001 regression baseline at S$8,500,000"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "SG-STAMP-AMOUNT-001: Whole SGD amount parser up to S$50,000,000 with optional standard comma grouping (business min S$10,000 enforced by propertyPriceField)",
+      "digits": 0,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "50000000",
+      "grouped": [
+        "1,500,000",
+        1500000
+      ],
+      "extra": [
+        [
+          "10000",
+          10000
+        ],
+        [
+          "50000000",
+          50000000
+        ],
+        [
+          "50000001",
+          null
+        ],
+        [
+          "1,23",
+          null
+        ],
+        [
+          "1500000.5",
+          null
+        ],
+        [
+          "-100000",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "propertyPriceField": {
+        "basis": "SG-STAMP-FIELD-PRICE-001: Invalid price retracts totalStampDutySgd and recovers cleanly",
+        "field": "propertyPriceSgd",
+        "outputId": "totalStampDutySgd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1500000",
+          44600
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "9999",
+            null
+          ],
+          [
+            "50000001",
+            null
+          ],
+          [
+            "1500000.5",
+            null
+          ],
+          [
+            "1,50",
+            null
+          ],
+          [
+            "8500000",
+            449600
+          ],
+          [
+            "1500000",
+            44600
+          ]
+        ]
+      },
+      "existingCountField": {
+        "basis": "SG-STAMP-FIELD-COUNT-001: Existing residential property count accepts integers 0..10 and retracts on invalid",
+        "field": "existingPropertiesCount",
+        "outputId": "absdSgd",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "0",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "1.5",
+            null
+          ],
+          [
+            "11",
+            null
+          ],
+          [
+            "1",
+            300000
+          ],
+          [
+            "2",
+            450000
+          ],
+          [
+            "10",
+            450000
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "bsdTier3M": {
+        "basis": "IRAS-BSD-3M-BRACKET: Residential BSD crosses from 5% to 6% above S$3,000,000",
+        "field": "propertyPriceSgd",
+        "outputId": "bsdMarginalRateBps",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "propertyPriceSgd": "2999999",
+            "propertyType": "residential"
+          },
+          500
+        ],
+        "at": [
+          {
+            "propertyPriceSgd": "3000000",
+            "propertyType": "residential"
+          },
+          500
+        ],
+        "after": [
+          {
+            "propertyPriceSgd": "3000001",
+            "propertyType": "residential"
+          },
+          600
+        ]
+      },
+      "bsdFloor180050": {
+        "basis": "IRAS-BSD-FLOOR-ROUNDING: Stamp duty rounds down to nearest whole SGD",
+        "field": "propertyPriceSgd",
+        "outputId": "bsdSgd",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "propertyPriceSgd": "180049",
+            "propertyType": "residential"
+          },
+          1800
+        ],
+        "at": [
+          {
+            "propertyPriceSgd": "180050",
+            "propertyType": "residential"
+          },
+          1801
+        ],
+        "after": [
+          {
+            "propertyPriceSgd": "180051",
+            "propertyType": "residential"
+          },
+          1801
+        ]
+      },
+      "absdPropertyCount2": {
+        "basis": "IRAS-ABSD-SC-COUNT-CLIFF: SC ABSD jumps 0% -> 20% -> 30% at existing=0, 1, 2",
+        "field": "existingPropertiesCount",
+        "outputId": "absdRateBps",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "propertyPriceSgd": "1000000",
+            "buyerProfile": "sc",
+            "existingPropertiesCount": "0"
+          },
+          0
+        ],
+        "at": [
+          {
+            "propertyPriceSgd": "1000000",
+            "buyerProfile": "sc",
+            "existingPropertiesCount": "1"
+          },
+          2000
+        ],
+        "after": [
+          {
+            "propertyPriceSgd": "1000000",
+            "buyerProfile": "sc",
+            "existingPropertiesCount": "2"
+          },
+          3000
+        ]
+      }
+    },
+    "comparisons": {
+      "profileLowestDuty": {
+        "basis": "SG-STAMP-COMPARE-PROFILES: SC pays lowest duty on residential; all four tie on non-residential",
+        "field": "propertyType",
+        "outputId": "profileComparison",
+        "evaluationDate": "2026-06-01",
+        "quotes": [
+          {
+            "input": {
+              "propertyPriceSgd": "1500000",
+              "propertyType": "residential",
+              "existingPropertiesCount": "0"
+            },
+            "totals": [
+              44600,
+              119600,
+              944600,
+              1019600
+            ]
+          },
+          {
+            "input": {
+              "propertyPriceSgd": "1500000",
+              "propertyType": "residential",
+              "existingPropertiesCount": "1"
+            },
+            "totals": [
+              344600,
+              494600,
+              944600,
+              1019600
+            ]
+          },
+          {
+            "input": {
+              "propertyPriceSgd": "1500000",
+              "propertyType": "non-residential",
+              "existingPropertiesCount": "2"
+            },
+            "totals": [
+              44600,
+              44600,
+              44600,
+              44600
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -57,3 +57,21 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs sg-absd-stamp
 - **公關佇列**：已透過 `publish-app.mjs sg-absd-stamp --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+- 2026-12-29 v003 本機候選 SG-ABSD-STAMP-P1-001。依原數值欄有效範圍與原步距對齊滑桿，驗原例、端點、相鄰、反向、恢復與離線。未提交、未發布，待獨立複驗。
+
+- T3 phase9 v003，本機靜態修正 css-grid-unbounded-single-col、css-top-gap-double-safe-area、header-language-select、clipboard-missing-execcommand、missing-data-region。網頁與離線測試見 phase9/T3/sg-absd-stamp.json。LAW_META 與複核提示待查證，未找到原有 reviewDue，未推定日期或更動公式。未提交或發布，待獨立複驗。
+
+## A 軌 `calculator-kit` 同位取代紀錄（`v004`，2027-01-01）
+- **三方基準合併**：已無衝突合併 `origin/main` (`beae22e`: `v003` `#helpShareApp` 與 `history/v002.html`)、本機 `e03d42c` (`docs/LAW-SPEC.md` R0-VERIFIED) 與未提交工作樹 (`SG-ABSD-STAMP-P1-001` `syncAmountRange`、T3 phase9、`docs/REVIEW.md`)。
+- **單一引擎換代**：依 `docs/LAW-SPEC.md` 建立 `tools/calculator-kit/descriptor.json`（BigInt 精確計算、`roundAt: "total"` + `FLOOR`、住宅 1%–6%／非住宅 1%–5% BSD、ABSD SC/PR/Foreigner/Entity、四身分比較、`sg-iras-stamp-2023-2026` 窗口 `2023-04-27`–`2026-12-31`、`reviewDue: 2027-01-15`）與獨立 `tools/oracles/index.json`（10 筆 Oracle + 7 組 R230 probe），編譯產出 `calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/runtime/*`、`tools/calculator-kit/calculator-kit.lock.json`、`tools/batch-profile.json`、`tools/batch-probes.mjs`。`calc.js` 改為單一引擎薄轉接層（零重複公式），導出 `LAW_META`、`STORAGE_KEYS`、`checkReviewDue`、`evaluate` 及向後相容 API。
+- **Parity Matrix（零功能閹割）**：
+  - `preserved`：住宅 1%–6% BSD、非住宅 1%–5% BSD 與免 ABSD、SC/PR/Foreigner/Entity ABSD 矩陣、預設 `S$1.5M`、快捷價與 `±50k`、動態錨定滑桿（`SG-ABSD-STAMP-P1-001` 8.5M 往返通過）、Hero 與三欄明細、內聯 SVG 比例條、階梯表、同價四身分對比、`#shareBtn`（含 `execCommand` 備援）、`#resetBtn`+`#undoBtn`（`popover="manual"`）、`#helpShareApp`（移除 `window.prompt` 改用 `copyTextWithFallback` + Toast 通過 R099/R143）、`en`+`zh-CN` 語系與 `#language` 收進 `?` 彈窗、`<html data-region="SG">`、既有 `sg-absd-stamp.state.v1` 與 `sg-absd-stamp.language` 儲存鍵、`history/v001.html`–`v002.html`。
+  - `improved`：補齊標準 `LAW_META` 與跨 `reviewDue` 非阻擋黃條 `#lawReviewBanner`（R130/R196）；無效房價輸入顯示 `#priceError` 並於離焦恢復＋Toast；桌機 `1280×800` 雙欄一屏零捲動（`scrollHeight: 800px`）；`zh-CN` `count3` 調整為「3 套及以上」防孤字；`sw.js` 納入 `./calc-kit.js` 與 `./calc-descriptor.js`；重建 `offline.html`（`v004`）。
+- **驗收結果（全綠）**：
+  - `node tools/check-law-spec.mjs sg-absd-stamp --require-r0-verified`：PASS（`R0-VERIFIED`）
+  - 三方對拍（舊 `calc.js` × 新 `calc.js` 單一引擎 × 10 筆獨立 Oracle）：**1,200 / 1,200 PASS**（0 回歸、0 未決、0 性質失敗），另跑 **7 / 7 故意破壞突變**（稅率、`FLOOR→HALF_UP`、外國人/法人 ABSD、非住宅豁免、跨窗口防漏、套數邊界）100% 攔截，以及雙向遷移／回退演練（`v1 → v2 → edit → rollback v1 → v1 edit → re-upgrade v2` + 毀損 `v2` 保護）PASS。
+  - `node --test tools/verify.mjs`：**19 / 19 PASS**
+  - `node tools/verify-calc-app.mjs sg-absd-stamp --require-law-spec --smoke`：**PASS**（`oracleCount: 10`, `r230Checks: 7`, `stability-lint --strict`: **0 error / 0 warn**, `stability-smoke`: **8 / 8 gates**）
+  - 無頭 Chrome 實機 QA（`check-browser-policy.mjs` PASS）：桌機 `1280×800`（`headerH: 44px`, `scrollHeight: 800px`, 零溢位）、手機 `390×844`（`headerH: 44px`, 零溢位, 全按鈕 ≥ 44×44px）、`SG-ABSD-STAMP-P1-001` `8.5M ↔ 8.45M` 往返、無效輸入提示恢復、非住宅切換、`Reset+Undo`、`zh-CN` 與 `?` 彈窗連結、`file://offline.html` 與舊版 `state.v1` 無損續用全 PASS。
+  - 評審團 2.1 自評（實看桌機／手機最終截圖）：**94 / 100（0 P0 / 0 P1）**。

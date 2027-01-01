@@ -93,7 +93,11 @@ const messages = {
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
     "summaryTemplate": "SG BSD & ABSD Stamp Duty ({type})\nPrice: {price} · {profile} ({count})\nBSD: {bsd} · ABSD ({absdRate}%): {absd}\nTotal Stamp Duty: {total} ({pct}%)",
-    "shareApp": "Share this app"
+    "shareApp": "Share this app",
+    "lawReviewBanner": "Verified IRAS rates cover 2023-04-27 to 2026-12-31 (review due 2027-01-15). Estimates stay open for reference; please confirm the latest rates with IRAS.",
+    "priceInvalidHint": "Enter a whole SGD amount between S$10,000 and S$50,000,000.",
+    "priceRestored": "Restored last valid price ({price}).",
+    "shareAppCopied": "App link copied to clipboard."
   },
   "zh-CN": {
     "name": "简体中文",
@@ -124,7 +128,7 @@ const messages = {
     "countLabel": "名下住宅套数（含本次购买）",
     "count1": "第 1 套",
     "count2": "第 2 套",
-    "count3": "第 3 套及以上",
+    "count3": "3 套及以上",
     "countHintSc": "公民：0% / 20% / 30%",
     "countHintPr": "PR：5% / 30% / 35%",
     "countHintForeigner": "外国人：统一 60%",
@@ -185,7 +189,11 @@ const messages = {
     "updated": "新版已下载，下次打开时生效。",
     "updateFailed": "更新失败，请检查网络后重试。",
     "summaryTemplate": "新加坡 BSD 与 ABSD 印花税（{type}）\n房价：{price} · 身份：{profile}（{count}）\nBSD：{bsd} · ABSD（{absdRate}%）：{absd}\n印花税合计：{total}（实际税率 {pct}%）",
-    "shareApp": "分享这个 App"
+    "shareApp": "分享这个 App",
+    "lawReviewBanner": "已核对的 IRAS 税率适用期为 2023-04-27 至 2026-12-31（复核日 2027-01-15）。试算仍可参考，请以 IRAS 最新公告为准。",
+    "priceInvalidHint": "请输入 S$10,000 至 S$50,000,000 之间的新币整数金额。",
+    "priceRestored": "已恢复上一个有效房价（{price}）。",
+    "shareAppCopied": "已复制应用链接。"
   }
 };
 

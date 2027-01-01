@@ -74,6 +74,20 @@ test('IRAS BSD (1%-6% residential / 1%-5% non-residential) and ABSD calculation 
   // Non-residential exempt from ABSD even for Foreigner / Entity
   assert.equal(calc.computeStampDuty({ price: p, propertyType: 'non-residential', profile: 'foreigner', propertyCount: 3 }).absd, 0);
   assert.equal(calc.computeStampDuty({ price: p, propertyType: 'non-residential', profile: 'entity', propertyCount: 2 }).totalDuty, 69600);
+
+  // CalculatorKit single-engine LAW_META, reviewDue check, strict validation, and preserved storage keys
+  assert.equal(calc.LAW_META.region, 'SG');
+  assert.equal(calc.LAW_META.effectiveFrom, '2023-04-27');
+  assert.equal(calc.LAW_META.effectiveTo, '2026-12-31');
+  assert.equal(calc.LAW_META.reviewDue, '2027-01-15');
+  assert.equal(calc.STORAGE_KEYS.stateV1, 'sg-absd-stamp.state.v1');
+  assert.equal(calc.STORAGE_KEYS.language, 'sg-absd-stamp.language');
+  assert.equal(calc.checkReviewDue(new Date('2027-01-01T00:00:00Z')).due, false);
+  assert.equal(calc.checkReviewDue(new Date('2027-01-16T00:00:00Z')).due, true);
+  assert.equal(calc.evaluate({ propertyPriceSgd: '1500000', propertyType: 'residential', buyerProfile: 'sc', existingPropertiesCount: '0' }, { evaluationDate: '2027-01-01' }).ok, false);
+  assert.equal(calc.evaluate({ propertyPriceSgd: '9999', propertyType: 'residential', buyerProfile: 'sc', existingPropertiesCount: '0' }).ok, false);
+  assert.equal(calc.evaluate({ propertyPriceSgd: '1500000.5', propertyType: 'residential', buyerProfile: 'sc', existingPropertiesCount: '0' }).ok, false);
+  assert.equal(calc.evaluate({ propertyPriceSgd: '1,500,000', propertyType: 'residential', buyerProfile: 'sc', existingPropertiesCount: '0' }).totalStampDutySgd, 44600);
 });
 
 test('one portable file with same version, full license, and dual referral whitelist', () => {

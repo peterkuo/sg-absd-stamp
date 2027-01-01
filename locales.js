@@ -92,7 +92,8 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "summaryTemplate": "SG BSD & ABSD Stamp Duty ({type})\nPrice: {price} · {profile} ({count})\nBSD: {bsd} · ABSD ({absdRate}%): {absd}\nTotal Stamp Duty: {total} ({pct}%)"
+    "summaryTemplate": "SG BSD & ABSD Stamp Duty ({type})\nPrice: {price} · {profile} ({count})\nBSD: {bsd} · ABSD ({absdRate}%): {absd}\nTotal Stamp Duty: {total} ({pct}%)",
+    "shareApp": "Share this app"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -183,7 +184,8 @@ const messages = {
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
     "updateFailed": "更新失败，请检查网络后重试。",
-    "summaryTemplate": "新加坡 BSD 与 ABSD 印花税（{type}）\n房价：{price} · 身份：{profile}（{count}）\nBSD：{bsd} · ABSD（{absdRate}%）：{absd}\n印花税合计：{total}（实际税率 {pct}%）"
+    "summaryTemplate": "新加坡 BSD 与 ABSD 印花税（{type}）\n房价：{price} · 身份：{profile}（{count}）\nBSD：{bsd} · ABSD（{absdRate}%）：{absd}\n印花税合计：{total}（实际税率 {pct}%）",
+    "shareApp": "分享这个 App"
   }
 };
 
